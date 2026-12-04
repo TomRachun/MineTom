@@ -1,106 +1,123 @@
-new = r'''# ─── THEME: DEEPSLATE / LIGHT MODE ────────────────────────────────
-# The switch lives in the sidebar and persists for the current session.
-if "light_mode" not in st.session_state:
-    st.session_state.light_mode = False
+# ==========================================
+# TAB 4: CODES / SLEVOVÉ KÓDY
+# ==========================================
+with tab4:
+    st.header(T["code_header"])
+    df_codes = st.session_state.df_codes
+    df_trades = st.session_state.df_trades
+    df_claimed = st.session_state.df_claimed
 
-light_mode = st.sidebar.toggle(
-    "☀️ Light mode" if st.session_state.light_mode else "🌙 Dark mode",
-    key="light_mode",
-)
+    if active_session_user:
+        with st.expander(T["create_code"]):
+            new_code_str = st.text_input(T["code_input"], value="VOLBA25").strip().upper()
+            code_discount = st.slider(T["code_pct"], 1, 100, 15)
+            selected_scope = st.radio(T["code_scope"], [T["scope_global"], T["scope_choose_one"], T["scope_specific"]])
 
-if light_mode:
-    THEME_PALETTE = """
-    --s0:#f4f6f8; --s1:#ffffff; --s2:#e8edf2; --s3:#cbd5df; --edge:#9aa8b6;
-    --stone:#202a35; --muted:#647487;
-    --lantern:#d99116; --lantern-ink:#241700;
-    --diamond:#087f83; --glint:#7950b5; --ok:#16834f; --bad:#c83f3a;
-    --input-text:#202a35; --button-hover:#263746;
-    """
-else:
-    THEME_PALETTE = """
-    --s0:#171b1f; --s1:#1f252a; --s2:#29313a; --s3:#36414c; --edge:#0d1013;
-    --stone:#dde3e8; --muted:#93a0ac;
-    --lantern:#f0b142; --lantern-ink:#2a1d05;
-    --diamond:#6fe6e4; --glint:#b794ff; --ok:#5ed39a; --bad:#ef6b63;
-    --input-text:#dde3e8; --button-hover:#ffffff;
-    """
+            target_ids_val = "GLOBAL"
+            if selected_scope == T["scope_choose_one"]: target_ids_val = "CHOOSE_ONE"
+            elif selected_scope == T["scope_specific"]: target_ids_val = st.text_input(T["specific_help"]).strip()
 
-THEME_CSS = """
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Pixelify+Sans:wght@500;600;700&display=swap');
-:root{__PALETTE__}
-html, body, .stApp, [class*="css"]{font-family:'Figtree',system-ui,sans-serif;}
-.stApp{background:var(--s0); color:var(--stone);}
-[data-testid="stAppViewContainer"], [data-testid="stHeader"]{background:var(--s0);}
-header[data-testid="stHeader"]{background:transparent;}
-.block-container{padding-top:2rem; max-width:1180px;}
-h1,h2,h3,h4{font-family:'Pixelify Sans','Figtree',sans-serif !important; letter-spacing:.01em; color:var(--stone);}
-p, label, .stMarkdown, .stCaption, [data-testid="stWidgetLabel"]{color:var(--stone);}
-h2{font-size:1.9rem !important;}
-h3{font-size:1.4rem !important;}
-.hero{border-left:8px solid var(--lantern); padding:.2rem 0 .2rem 1rem; margin-bottom:1.2rem;}
-.hero-title{font-family:'Pixelify Sans',sans-serif; font-weight:700; font-size:2.5rem; line-height:1.1; text-shadow:3px 3px 0 var(--edge);}
-.hero-sub{color:var(--muted); font-size:1.02rem; margin-top:.35rem; max-width:60ch;}
-section[data-testid="stSidebar"]{background:var(--s1); border-right:2px solid var(--edge);}
-.stTabs [data-baseweb="tab-list"]{gap:.25rem; border-bottom:2px solid var(--s3);}
-.stTabs [data-baseweb="tab"]{font-family:'Pixelify Sans',sans-serif; font-size:1.08rem; padding:.55rem 1rem; color:var(--muted);}
-.stTabs [aria-selected="true"]{color:var(--lantern) !important;}
-.stTabs [data-baseweb="tab-highlight"]{background:var(--lantern); height:3px;}
-.stButton > button, .stDownloadButton > button{
-  font-weight:600; border-radius:2px; border:2px solid var(--edge);
-  background:var(--s3); color:var(--stone);
-  box-shadow: inset -3px -3px 0 rgba(0,0,0,.18), inset 3px 3px 0 rgba(255,255,255,.10);
-  transition: filter .12s ease;
-}
-.stButton > button:hover{filter:brightness(1.08); border-color:var(--edge); color:var(--button-hover);}
-.stButton > button:active{box-shadow: inset 3px 3px 0 rgba(0,0,0,.2), inset -3px -3px 0 rgba(255,255,255,.08);}
-.stButton > button:focus-visible{outline:3px solid var(--diamond); outline-offset:2px;}
-.stButton > button[kind="primary"], .stButton > button[data-testid="stBaseButton-primary"]{
-  background:var(--lantern); color:var(--lantern-ink);
-}
-[data-baseweb="input"], [data-baseweb="base-input"], [data-baseweb="select"] > div, textarea{
-  border-radius:2px !important; background:var(--s0) !important; color:var(--input-text) !important;
-}
-[data-baseweb="input"] input, [data-baseweb="base-input"] input, textarea{color:var(--input-text) !important;}
-[data-baseweb="input"], [data-baseweb="select"] > div{border:2px solid var(--s3) !important;}
-[data-baseweb="input"]:focus-within, [data-baseweb="select"] > div:focus-within{border-color:var(--lantern) !important;}
-[data-testid="stExpander"]{border:2px solid var(--s3) !important; border-radius:2px !important; background:var(--s1);}
-[data-testid="stExpander"] summary{font-weight:600;}
-[class*="st-key-card_"]{
-  background:var(--s1); border:2px solid var(--edge) !important; border-radius:2px !important;
-  box-shadow: inset 0 0 0 2px var(--s2); padding:.4rem .35rem;
-}
-[data-testid="stMetric"]{background:var(--s1); border:2px solid var(--s3); padding:.8rem 1rem; border-radius:2px;}
-[data-testid="stMetricValue"]{font-family:'Pixelify Sans',sans-serif; color:var(--diamond);}
-[data-testid="stProgress"] > div > div > div{background:var(--s3) !important; border-radius:2px;}
-[data-testid="stProgress"] > div > div > div > div{background:var(--lantern) !important; border-radius:2px;}
-hr{border-color:var(--s3) !important;}
-.item-name{font-family:'Pixelify Sans',sans-serif; font-weight:600; font-size:1.4rem; line-height:1.2;}
-.item-name .qty{color:var(--muted); font-size:1.05rem; margin-left:.25rem;}
-.meta{color:var(--muted); font-size:.92rem; margin:.15rem 0 .45rem 0;}
-.meta b{color:var(--stone);}
-.px-price{font-family:'Pixelify Sans',sans-serif; font-weight:600; font-size:1.55rem; color:var(--diamond);}
-.px-price.strike{color:var(--muted); text-decoration:line-through; font-size:1.15rem;}
-.price-row{display:flex; gap:1.6rem; flex-wrap:wrap; align-items:flex-end; margin:.3rem 0 .2rem 0;}
-.price-cell small{display:block; color:var(--muted); font-size:.78rem; margin-bottom:-.15rem;}
-.chip{display:inline-block; margin:0 .4rem .4rem 0; padding:.12rem .55rem; border-radius:2px; font-size:.84rem; font-weight:500;
-  color:var(--glint); background:var(--s2); border:1px solid var(--glint);
-  background-image:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%); background-size:250% 100%; background-position:120% 0;}
-.chip:hover{background-position:-20% 0; transition:background-position .7s ease;}
-.pill{display:inline-block; padding:.1rem .55rem; margin-left:.6rem; border-radius:2px; font-size:.78rem; font-weight:700; border:2px solid; vertical-align:middle; font-family:'Figtree',sans-serif;}
-.pill-open{color:var(--diamond); border-color:var(--diamond);}
-.pill-quoted{color:var(--lantern); border-color:var(--lantern);}
-.pill-progress{color:var(--glint); border-color:var(--glint);}
-.pill-done{color:var(--ok); border-color:var(--ok);}
-.note{border-left:3px solid var(--s3); padding-left:.7rem; color:var(--muted); font-style:italic; margin:.3rem 0;}
-@media (prefers-reduced-motion: reduce){ .chip:hover{transition:none;} .stButton > button{transition:none;} }
-</style>
-"""
-THEME_CSS = THEME_CSS.replace("__PALETTE__", THEME_PALETTE)
-st.markdown(THEME_CSS, unsafe_allow_html=True)
+            banned_items_input = st.text_input(T["code_banned_expl"])
+            usage_limit = st.slider("Usage Limit per Player" if lang == "English" else "Limit použití na hráče", min_value=1, max_value=10, value=1)
 
-'''
-s2=s[:start]+new+s[end:]
-out='/mnt/data/Minecraft_Server_Portal_light_mode.py'
-open(out,'w',encoding='utf-8').write(s2)
-print(out, len(s2), len(s2.splitlines()))
+            if st.button(T["btn_create_code"], type="primary"):
+                if new_code_str:
+                    is_duplicate = False
+                    if not df_codes.empty and "code" in df_codes.columns:
+                        if new_code_str in df_codes['code'].astype(str).str.upper().values:
+                            is_duplicate = True
+
+                    if is_duplicate:
+                        existing_code = df_codes[df_codes['code'].astype(str).str.upper() == new_code_str].iloc[0]
+                        max_allowed_uses = int(existing_code.get('max_uses', 1)) if pd.notna(existing_code.get('max_uses')) else 1
+
+                        already_claimed_count = 0
+                        if not df_claimed.empty and "code" in df_claimed.columns:
+                            already_claimed_count = len(df_claimed[(df_claimed['username'].astype(str) == str(active_session_user)) & (df_claimed['code'].astype(str).str.upper() == new_code_str)])
+
+                        remaining_slots = max(0, max_allowed_uses - already_claimed_count)
+                        if remaining_slots > 0:
+                            bulk_claims = [{"username": active_session_user, "code": new_code_str} for _ in range(remaining_slots)]
+                            df_claims_new = pd.DataFrame(bulk_claims)
+                            st.session_state.df_claimed = pd.concat([df_claimed, df_claims_new], ignore_index=True)
+                            save_sheet_data(st.session_state.df_claimed, "claimed_codes")
+
+                        st.error(f"❌ Duplicate generation blocked! Code `{new_code_str}` already exists. All available uses have been consumed for your account and it is now permanently invalid for you.")
+                    else:
+                        passed_ownership_check = True
+                        banned_tokens = [t.strip() for t in banned_items_input.split(",") if t.strip()]
+                        for token in banned_tokens:
+                            if token.isdigit():
+                                matched_listing = df_trades[df_trades['id'].astype(float) == float(token)]
+                                if not matched_listing.empty:
+                                    listing_owner = str(matched_listing.iloc[0].get('seller', '')).strip().lower()
+                                    if listing_owner != active_session_user.lower() and not is_admin_acting_as_admin:
+                                        passed_ownership_check = False
+
+                        if not passed_ownership_check:
+                            st.error(T["not_owned_err"])
+                        else:
+                            new_entry = pd.DataFrame([{"code": new_code_str, "creator": active_session_user, "discount": code_discount, "target_ids": target_ids_val, "banned_items": banned_items_input.strip(), "max_uses": usage_limit}])
+                            st.session_state.df_codes = pd.concat([df_codes, new_entry], ignore_index=True)
+                            save_sheet_data(st.session_state.df_codes, "codes")
+                            st.rerun()
+
+        if not df_codes.empty and "code" in df_codes.columns:
+            st.subheader("📋 Your Active Promo Codes & Analytics" if lang == "English" else "📋 Vaše Slevové Kódy a Statistiky")
+
+            for c_idx, c_row in df_codes.iterrows():
+                current_code_name = str(c_row['code']).upper()
+                creator_lower = str(c_row.get('creator', '')).strip().lower()
+                viewer_lower = active_session_user.lower()
+
+                # ─── ADMIN FEATURE: ADMIN VISUALIZES AND CONTROLS EVERY CODE GLOBALLY (hidden while impersonating) ───
+                if is_admin_acting_as_admin or creator_lower == viewer_lower:
+                    code_claims_df = pd.DataFrame()
+                    claims_count = 0
+                    if not df_claimed.empty and "code" in df_claimed.columns:
+                        code_claims_df = df_claimed[df_claimed['code'].astype(str).str.upper() == current_code_name]
+                        claims_count = len(code_claims_df)
+
+                    with st.container(border=True, key=f"card_code_{c_idx}"):
+                        col_info, col_act = st.columns([4, 2])
+                        with col_info:
+                            st.markdown(f'<div class="item-name">🎟️ {esc(current_code_name)}<span class="qty">{esc(str(c_row["discount"]))}% off</span></div>', unsafe_allow_html=True)
+                            st.caption(f"Created by: {c_row['creator']} | Max Uses Per Player: {c_row.get('max_uses', 1)}")
+                            st.markdown(f"📈 **Total Claims recorded:** `{claims_count}`")
+
+                        with col_act:
+                            if st.button("❌ Terminate Code", key=f"del_code_{current_code_name}", use_container_width=True):
+                                st.session_state.df_codes = df_codes.drop(c_idx)
+                                save_sheet_data(st.session_state.df_codes, "codes")
+                                st.rerun()
+
+                            if claims_count > 0:
+                                if st.button("♻️ Wipe Total Usage", key=f"wipe_all_{current_code_name}", use_container_width=True):
+                                    st.session_state.df_claimed = df_claimed[df_claimed['code'].astype(str).str.upper() != current_code_name]
+                                    save_sheet_data(st.session_state.df_claimed, "claimed_codes")
+                                    st.rerun()
+
+                        # ─── ADMIN FEATURE: ADMIN MANUALLY INJECTS CUSTOM TARGET CLAIMS (hidden while impersonating) ───
+                        if is_admin_acting_as_admin:
+                            with st.expander("🛠️ Admin: Inject New Code Target Usage Entry"):
+                                inject_target_user = st.text_input("Username to record use for:", key=f"inj_usr_{current_code_name}").strip().lower()
+                                if st.button("Force Inject Custom Claim Entry", key=f"inj_btn_{current_code_name}"):
+                                    if inject_target_user:
+                                        new_claim_row = pd.DataFrame([{"username": inject_target_user, "code": current_code_name}])
+                                        st.session_state.df_claimed = pd.concat([df_claimed, new_claim_row], ignore_index=True)
+                                        save_sheet_data(st.session_state.df_claimed, "claimed_codes")
+                                        st.success(f"Injected usage claim entry for {inject_target_user}!")
+                                        st.rerun()
+
+                        if claims_count > 0:
+                            with st.expander(f"🔍 View Users / Delete Specific Usage ({claims_count})"):
+                                for claim_idx, claim_row in code_claims_df.iterrows():
+                                    claim_user = claim_row['username']
+                                    c_user_col, c_btn_col = st.columns([4, 2])
+                                    with c_user_col:
+                                        st.text(f"👤 Player: {claim_user}")
+                                    with c_btn_col:
+                                        if st.button("Delete Entry", key=f"rem_entry_{current_code_name}_{claim_user}_{claim_idx}"):
+                                            st.session_state.df_claimed = df_claimed.drop(claim_idx)
+                                            save_sheet_data(st.session_state.df_claimed, "claimed_codes")
+                                            st.rerun()
